@@ -34,3 +34,9 @@ class BookRepository(Repository[Book]):
         )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
+
+    # Get book by slug
+    async def get_book_by_slug(self, slug: str) -> Book:
+        stmt = select(Book).where(Book.slug == slug)
+        result = await self.session.execute(stmt)
+        return result.scalars().first()

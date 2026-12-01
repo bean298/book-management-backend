@@ -77,7 +77,7 @@ async def get_books(
 # Get book by id
 @router.get(
     "/{book_id}",
-    summary="Get book",
+    summary="Get book by ID",
     description="Get a book by its ID.",
     status_code=HTTPStatus.OK,
 )
@@ -88,6 +88,25 @@ async def get_book(
     async with uow:
         try:
             res = await book_service.get_book(book_id, uow)
+            return AppBaseResponse(data=res)
+        except ValueError as ex:
+            return Error400(str(ex))
+
+
+# Get book by slug
+@router.get(
+    "/slug/{slug}",
+    summary="Get book by slug",
+    description="Get a book by its slug.",
+    status_code=HTTPStatus.OK,
+)
+async def get_book_by_slug(
+    slug: str,
+    uow: IUnitOfWork = Depends(get_uow),
+):
+    async with uow:
+        try:
+            res = await book_service.get_book_by_slug(slug, uow)
             return AppBaseResponse(data=res)
         except ValueError as ex:
             return Error400(str(ex))

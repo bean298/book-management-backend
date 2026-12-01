@@ -200,3 +200,18 @@ async def get_book(
     await redis_service.set_to_cache(cache_key, res.model_dump(mode="json"), ttl=300)
 
     return res
+
+
+# Get book by slug
+async def get_book_by_slug(
+    slug: str,
+    uow: IUnitOfWork,
+) -> BookRes:
+
+    book = await uow.books.get_book_by_slug(slug)
+    if not book:
+        raise NotFoundError()
+
+    res = book_to_res(book)
+
+    return res
