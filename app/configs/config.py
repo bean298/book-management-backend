@@ -23,7 +23,7 @@ DATABASE_URL = (
 # AUTH COOKIE
 ACCESS_COOKIE_NAME: str = os.getenv("ACCESS_COOKIE_NAME", "access_token")
 REFRESH_COOKIE_NAME: str = os.getenv("REFRESH_COOKIE_NAME", "refresh_token")
-REFRESH_COOKIE_PATH: str = os.getenv("REFRESH_COOKIE_PATH", "/auth")
+REFRESH_COOKIE_PATH: str = os.getenv("REFRESH_COOKIE_PATH", "/api/v1/auth")
 COOKIE_SECURE: bool = os.getenv("COOKIE_SECURE", "False") == "True"
 COOKIE_SAMESITE: str = os.getenv("COOKIE_SAMESITE", "lax")
 COOKIE_DOMAIN: str = os.getenv("COOKIE_DOMAIN", "")

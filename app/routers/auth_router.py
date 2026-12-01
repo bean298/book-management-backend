@@ -137,7 +137,9 @@ async def reset_password(
 
 
 # Refresh token
-@router.post("/refresh-token", status_code=HTTPStatus.OK, response_model=TokenRes)
+@router.post(
+    "/refresh-token", status_code=HTTPStatus.OK, response_model=AppBaseResponse[TokenRes]
+)
 async def refresh(
     data: RefreshTokenReq,
     request: Request,
@@ -161,7 +163,7 @@ async def refresh(
     if not _body_token(request):
         res = res.model_copy(update={"access_token": None, "refresh_token": None})
 
-    return res
+    return AppBaseResponse(data=res, message="Refresh token success")
 
 
 # Logout
