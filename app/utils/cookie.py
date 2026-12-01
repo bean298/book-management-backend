@@ -18,7 +18,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
     response.set_cookie(
         key=config.ACCESS_COOKIE_NAME,
         value=access_token,
-        max_age=config.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        max_age=config.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
         path="/",
         **common,
     )

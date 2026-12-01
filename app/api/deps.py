@@ -4,6 +4,7 @@ from fastapi.security import (
     HTTPBearer,
 )  # Take token from header
 from jose import JWTError, jwt  # Create JWT
+from jose.exceptions import ExpiredSignatureError
 
 from app.configs import config
 from app.db.database import IUnitOfWork, get_uow
@@ -57,8 +58,10 @@ async def get_current_user(
         if user_id is None:
             raise InvalidTokenError("Invalid token payload")
 
-    except JWTError as err:
+    except ExpiredSignatureError as err:
         raise ExpiredTokenError() from err
+    except JWTError as err:
+        raise InvalidTokenError() from err
 
     async with uow:
         user = await uow.users.get_by_id(user_id)
