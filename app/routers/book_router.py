@@ -80,6 +80,7 @@ async def get_books(
     summary="Get book by ID",
     description="Get a book by its ID.",
     status_code=HTTPStatus.OK,
+    response_model=AppBaseResponse[BookRes],
 )
 async def get_book(
     book_id: str,
@@ -99,6 +100,7 @@ async def get_book(
     summary="Get book by slug",
     description="Get a book by its slug.",
     status_code=HTTPStatus.OK,
+    response_model=AppBaseResponse[BookRes],
 )
 async def get_book_by_slug(
     slug: str,
