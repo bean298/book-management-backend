@@ -15,13 +15,13 @@ class PasswordResetTokenRepository(Repository[PasswordResetToken]):
         stmt = delete(PasswordResetToken).where(PasswordResetToken.user_id == user_id)
         await self.session.execute(stmt)
 
-    # Find valid OTP
-    async def find_valid_otp(self, user_id: str, otp_code: str) -> PasswordResetToken:
+    # Find a usable one-time token
+    async def find_valid_token(self, user_id: str, token_hash: str) -> PasswordResetToken:
         stmt = select(PasswordResetToken).where(
             PasswordResetToken.user_id == user_id,
             PasswordResetToken.used == False,  # noqa: E712
             PasswordResetToken.expires_at > datetime.now(UTC),
-            PasswordResetToken.otp_code == otp_code,
+            PasswordResetToken.token == token_hash,
         )
         result = await self.session.execute(stmt)
         return result.scalars().first()

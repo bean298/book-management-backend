@@ -41,35 +41,6 @@ async def send_welcome_email(email: str, name: str) -> None:
         logger.error("Failed to send email to %s: %s", email, str(e))
 
 
-# Send OTP email for  (Mobile)
-async def send_otp_mail(email: str, name: str, otp_code: str) -> None:
-    """Render otp template and send email"""
-
-    # Get HTML template
-    template = jinja_env.get_template("otp_mail.html")
-
-    # Sent data from Python into template literals
-    html = template.render(
-        name=name,
-        otp_code=otp_code,
-        server_url=config.SERVER_URL,
-        year=datetime.now().year,
-    )
-
-    message = MessageSchema(
-        subject="🔐 Password Reset OTP - Book Management",
-        recipients=[email],
-        body=html,
-        subtype="html",
-    )
-
-    try:
-        await get_mail().send_message(message)
-        logger.info("Reset OTP email sent to %s", email)
-    except Exception as e:
-        logger.error("Failed to send reset OTP email to %s: %s", email, str(e))
-
-
 # Send reset password link email (Web)
 async def send_reset_link(email: str, name: str, token: str) -> None:
     """Render reset link template and send email"""

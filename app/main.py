@@ -5,7 +5,7 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.configs import config
@@ -174,7 +174,10 @@ async def custom_swagger_ui():
 @app.get("/reset-password", include_in_schema=False)
 async def reset_password_page(request: Request, token: str = ""):
     """Render the web page for resetting password."""
-    return templates.TemplateResponse(request, "reset_password.html", {"token": token})
+
+    # Uncomment if SPA page error, or if you want to user "reset_password.html"
+    # return templates.TemplateResponse(request, "reset_password.html", {"token": token})
+    return RedirectResponse(f"{config.FRONTEND_URL}/reset-password?token={token}")
 
 
 # Simulate case return to front-end

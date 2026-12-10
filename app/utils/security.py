@@ -1,5 +1,4 @@
 import hashlib
-import random  # Generate auto number
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -9,8 +8,6 @@ from passlib.context import CryptContext
 
 from app.configs import config
 from app.exceptions.token_exception import ExpiredTokenError, InvalidTokenError
-
-RESET_LINK_EXPIRE_MINUTES = 5
 
 # encryption and verify password
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -51,7 +48,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
 def create_reset_token(user_id: str) -> str:
     """Create JWT contain user_id"""
 
-    expire = datetime.now(UTC) + timedelta(minutes=RESET_LINK_EXPIRE_MINUTES)
+    expire = datetime.now(UTC) + timedelta(minutes=config.RESET_LINK_EXPIRE_MINUTES)
     payload = {"id": user_id, "type": "reset", "exp": expire}
     return jwt.encode(payload, config.JWT_SECRET_KEY, algorithm=config.JWT_ALGORITHM)
 
@@ -76,12 +73,6 @@ def verify_reset_token(reset_token: str) -> str:
         ) from error
     except JWTError as error:
         raise InvalidTokenError() from error
-
-
-# --- HELPER: Generate OTP ---
-def generate_otp() -> str:
-    """Generate 6 numbers OTP - integer numbers (Mobile only)"""
-    return f"{random.randint(0, 999999):06d}"
 
 
 # --- HELPER: Generate Refresh Token ---

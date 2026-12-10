@@ -49,7 +49,7 @@ This system supports:
 │   │   ├── database.py         # Engine, session, Unit of Work
 │   │   └── init_db.py          # Create schemas & tables
 │   ├── enum/
-│   │   └── common.py           # Enums (UserRole, ResetMethod, ...)
+│   │   └── common.py           # Enums (UserRole, ...)
 │   ├── exceptions/             # Custom exceptions & error codes
 │   ├── jobs/                   # Background jobs
 │   ├── logging/

@@ -12,11 +12,6 @@ class UserRole(StrEnum):
     CUSTOMER = "customer"
 
 
-class ResetMethod(StrEnum):
-    OTP = "otp"
-    LINK = "link"
-
-
 class OrderStatus(StrEnum):
     PENDING = "pending"
     CONFIRMED = "confirmed"

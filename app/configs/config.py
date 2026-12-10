@@ -36,6 +36,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES: int = int(
 )
 REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 REFRESH_TOKEN_LENGTH: int = 64
+RESET_LINK_EXPIRE_MINUTES: int = int(os.getenv("RESET_LINK_EXPIRE_MINUTES", default="10"))
 
 # SCHEMA
 AUTH_SCHEMA = os.getenv("BOOK_MANAGEMENT_AUTH_SCHEMA", default="auth")
@@ -65,6 +66,9 @@ MAIL_PORT: int = int(os.getenv("MAIL_PORT", "587"))
 MAIL_SERVER: str = os.getenv("MAIL_SERVER", "smtp.gmail.com")
 MAIL_STARTTLS: bool = os.getenv("MAIL_TLS", "True") == "True"
 MAIL_SSL_TLS: bool = os.getenv("MAIL_SSL", "False") == "True"
+
+# FE URL
+FRONTEND_URL = os.getenv("FRONTEND_URL", default="http://localhost:5173")
 
 # MinIO
 MINIO_HOST = os.getenv("BOOK_MANAGEMENT_MINIO_HOST", default="localhost:9000")

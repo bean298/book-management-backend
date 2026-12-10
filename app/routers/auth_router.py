@@ -13,8 +13,6 @@ from app.schemas.password_reset_schema import (
     ForgetPasswordReq,
     MessageResponse,
     ResetPasswordReq,
-    VerifyOTPReq,
-    VerifyOTPRes,
 )
 from app.schemas.user_schema import UserCreateReq, UserRes, user_to_res
 from app.services import auth_service, password_reset_service
@@ -22,12 +20,6 @@ from app.services.mail_service import send_welcome_email
 from app.utils.cookie import clear_auth_cookies, set_auth_cookies
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
-
-
-# Identify client request from Mobile or Web
-def _body_token(request: Request) -> bool:
-    """Mobile -> return token in body."""
-    return request.headers.get("X-Client", "").lower() == "mobile"
 
 
 # Register
@@ -65,10 +57,6 @@ async def login(
     # WEB: set token into HttpOnly cookie
     set_auth_cookies(response, res.access_token, res.refresh_token)
 
-    # MOBILE: if request from website, not contain token in response
-    if not _body_token(request):
-        res = res.model_copy(update={"access_token": None, "refresh_token": None})
-
     return AppBaseResponse(data=res, message="Login successful")
 
 
@@ -97,24 +85,8 @@ async def request_password_reset(
     data: ForgetPasswordReq, uow: IUnitOfWork = Depends(get_uow)
 ):
     async with uow:
-        message = await password_reset_service.request_password_reset(
-            uow, data.email, data.method
-        )
+        message = await password_reset_service.request_password_reset(uow, data.email)
     return MessageResponse(message=message)
-
-
-# Verify OTP (Mobile only)
-@router.post("/verify-otp", status_code=HTTPStatus.OK, response_model=VerifyOTPRes)
-async def verify_otp(
-    data: VerifyOTPReq,
-    uow: IUnitOfWork = Depends(get_uow),
-):
-    """
-    Mobile: Verify OTP if true -> Create new reset_token.
-    """
-    async with uow:
-        res = await password_reset_service.verify_otp(uow, data.email, data.otp_code)
-    return res
 
 
 # Verify Reset Token and change password
@@ -158,10 +130,6 @@ async def refresh(
 
     # WEB: set token into cookies
     set_auth_cookies(response, res.access_token, res.refresh_token)
-
-    # MOBILE: if request from website, not contain token in response
-    if not _body_token(request):
-        res = res.model_copy(update={"access_token": None, "refresh_token": None})
 
     return AppBaseResponse(data=res, message="Refresh token success")
 
