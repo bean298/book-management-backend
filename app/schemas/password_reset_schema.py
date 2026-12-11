@@ -23,7 +23,3 @@ class ResetPasswordReq(BaseModel):
 
     reset_token: str = Field(..., description="Token from Link email")
     new_password: NewPassword
-
-
-class MessageResponse(BaseModel):
-    message: str

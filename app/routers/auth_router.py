@@ -11,7 +11,6 @@ from app.schemas.auth_schema import LoginReq, RefreshTokenReq, TokenRes
 from app.schemas.base_schema import AppBaseResponse
 from app.schemas.password_reset_schema import (
     ForgetPasswordReq,
-    MessageResponse,
     ResetPasswordReq,
 )
 from app.schemas.user_schema import UserCreateReq, UserRes, user_to_res
@@ -79,18 +78,19 @@ async def me(current_user: User = Depends(get_current_user)):
 
 # Request reset password
 @router.post(
-    "/request-password-reset", status_code=HTTPStatus.OK, response_model=MessageResponse
+    "/request-password-reset", status_code=HTTPStatus.OK, response_model=AppBaseResponse
 )
 async def request_password_reset(
     data: ForgetPasswordReq, uow: IUnitOfWork = Depends(get_uow)
 ):
     async with uow:
         message = await password_reset_service.request_password_reset(uow, data.email)
-    return MessageResponse(message=message)
+
+    return AppBaseResponse(message=message)
 
 
 # Verify Reset Token and change password
-@router.post("/reset-password", status_code=HTTPStatus.OK, response_model=MessageResponse)
+@router.post("/reset-password", status_code=HTTPStatus.OK, response_model=AppBaseResponse)
 async def reset_password(
     data: ResetPasswordReq,
     uow: IUnitOfWork = Depends(get_uow),
@@ -105,7 +105,7 @@ async def reset_password(
         message = await password_reset_service.reset_password(
             uow, data.reset_token, data.new_password
         )
-    return MessageResponse(message=message)
+    return AppBaseResponse(message=message)
 
 
 # Refresh token
@@ -135,7 +135,7 @@ async def refresh(
 
 
 # Logout
-@router.post("/logout", status_code=HTTPStatus.OK, response_model=MessageResponse)
+@router.post("/logout", status_code=HTTPStatus.OK, response_model=AppBaseResponse)
 async def logout(
     data: RefreshTokenReq | None,
     request: Request,
@@ -152,4 +152,4 @@ async def logout(
 
     # Clear cookies
     clear_auth_cookies(response)
-    return MessageResponse(message="Logged out successfully")
+    return AppBaseResponse(message="Logged out successfully")
