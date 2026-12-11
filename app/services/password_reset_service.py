@@ -16,7 +16,7 @@ from app.utils.security import (
 
 
 # Request reset password
-async def request_password_reset(uow: IUnitOfWork, email: str, method: str) -> str:
+async def request_password_reset(uow: IUnitOfWork, email: str) -> str:
     """
     Create JWT link
     - method="link" -> Create JWT, sent email contain URL to change password
