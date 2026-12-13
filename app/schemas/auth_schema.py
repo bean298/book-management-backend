@@ -18,10 +18,6 @@ class LoginReq(BaseModel):
     password: str
 
 
-class RefreshTokenReq(BaseModel):
-    refresh_token: str | None = None
-
-
 class LogoutReq(BaseModel):
     refresh_token: str | None = None
 

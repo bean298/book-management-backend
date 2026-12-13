@@ -7,7 +7,7 @@ from app.configs import config
 from app.db.database import IUnitOfWork, get_uow
 from app.exceptions.token_exception import InvalidRefreshTokenError
 from app.models.user_model import User
-from app.schemas.auth_schema import LoginReq, RefreshTokenReq, TokenRes
+from app.schemas.auth_schema import LoginReq
 from app.schemas.base_schema import AppBaseResponse
 from app.schemas.password_reset_schema import (
     ForgetPasswordReq,
@@ -42,7 +42,7 @@ async def register(
 @router.post(
     "/login",
     status_code=HTTPStatus.OK,
-    response_model=AppBaseResponse[TokenRes],
+    response_model=AppBaseResponse[UserRes],
 )
 async def login(
     data: LoginReq,
@@ -56,7 +56,7 @@ async def login(
     # WEB: set token into HttpOnly cookie
     set_auth_cookies(response, res.access_token, res.refresh_token)
 
-    return AppBaseResponse(data=res, message="Login successful")
+    return AppBaseResponse(data=res.user, message="Login successful")
 
 
 # Get current user profile
@@ -110,18 +110,15 @@ async def reset_password(
 
 # Refresh token
 @router.post(
-    "/refresh-token", status_code=HTTPStatus.OK, response_model=AppBaseResponse[TokenRes]
+    "/refresh-token", status_code=HTTPStatus.OK, response_model=AppBaseResponse[UserRes]
 )
 async def refresh(
-    data: RefreshTokenReq,
     request: Request,
     response: Response,
     uow: IUnitOfWork = Depends(get_uow),
 ):
     # Get refresh token from cookies
-    raw = request.cookies.get(config.REFRESH_COOKIE_NAME) or (
-        data.refresh_token if data else None
-    )
+    raw = request.cookies.get(config.REFRESH_COOKIE_NAME)
     if not raw:
         raise InvalidRefreshTokenError("Missing refresh token")
 
@@ -131,21 +128,18 @@ async def refresh(
     # WEB: set token into cookies
     set_auth_cookies(response, res.access_token, res.refresh_token)
 
-    return AppBaseResponse(data=res, message="Refresh token success")
+    return AppBaseResponse(data=res.user, message="Refresh token success")
 
 
 # Logout
 @router.post("/logout", status_code=HTTPStatus.OK, response_model=AppBaseResponse)
 async def logout(
-    data: RefreshTokenReq | None,
     request: Request,
     response: Response,
     uow: IUnitOfWork = Depends(get_uow),
 ):
     # Get token in cookies
-    raw = request.cookies.get(config.REFRESH_COOKIE_NAME) or (
-        data.refresh_token if data else None
-    )
+    raw = request.cookies.get(config.REFRESH_COOKIE_NAME)
     if raw:
         async with uow:
             await auth_service.logout(uow, raw)

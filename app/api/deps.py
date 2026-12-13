@@ -1,8 +1,4 @@
 from fastapi import Depends, Request
-from fastapi.security import (
-    HTTPAuthorizationCredentials,
-    HTTPBearer,
-)  # Take token from header
 from jose import JWTError, jwt  # Create JWT
 from jose.exceptions import ExpiredSignatureError
 
@@ -16,13 +12,13 @@ from app.exceptions.token_exception import ExpiredTokenError, InvalidTokenError
 from app.models.user_model import User
 
 # Optional header: take token from request header (Bearer <token>)
-http_bearer = HTTPBearer(auto_error=False)
+# http_bearer = HTTPBearer(auto_error=False)
 
 
 # Dependencies: get and check token of user
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(http_bearer),
+    # credentials: HTTPAuthorizationCredentials | None = Depends(http_bearer),
     uow: IUnitOfWork = Depends(get_uow),
 ):
     """
@@ -36,9 +32,7 @@ async def get_current_user(
     - If user does not exist -> raise UserNotFoundError.
     - If user exists -> return User object.
     """
-    token = request.cookies.get(config.ACCESS_COOKIE_NAME) or (
-        credentials.credentials if credentials else None
-    )
+    token = request.cookies.get(config.ACCESS_COOKIE_NAME)
     if not token:
         raise InvalidTokenError("Missing access token")
 
