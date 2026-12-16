@@ -86,11 +86,15 @@ async def login(uow: IUnitOfWork, email: str, password: str) -> TokenRes:
     # Create new refresh token
     raw, token_hash = create_refresh_token()
     expires_at = datetime.now(UTC) + timedelta(days=config.REFRESH_TOKEN_EXPIRE_DAYS)
+    absolute_expires_at = datetime.now(UTC) + timedelta(
+        days=config.REFRESH_TOKEN_MAX_DAYS
+    )
     await uow.refresh_tokens.add(
         RefreshToken(
             user_id=user.id,
             token_hash=token_hash,
             expires_at=expires_at,
+            absolute_expires_at=absolute_expires_at,
         )
     )
 
@@ -136,8 +140,12 @@ async def refresh_token(uow: IUnitOfWork, refresh_token_raw: str) -> TokenRes:
         logger.warning("Refresh token failed: token reused | user_id=%s", stored.user_id)
         raise RefreshTokenReusedError()
 
-    # Checked token was expired or not ?
-    if stored.revoked or stored.expires_at < datetime.now(UTC):
+    # Checked token was expired or absolute lifetime or revoked ?
+    if (
+        stored.revoked
+        or stored.expires_at < datetime.now(UTC)
+        or stored.absolute_expires_at < datetime.now(UTC)
+    ):
         logger.warning(
             "Refresh token failed: token revoked or expired | user_id=%s",
             stored.user_id,
@@ -153,7 +161,10 @@ async def refresh_token(uow: IUnitOfWork, refresh_token_raw: str) -> TokenRes:
 
     # Create new refresh token
     raw, new_hash = create_refresh_token()
-    new_exp = datetime.now(UTC) + timedelta(days=config.REFRESH_TOKEN_EXPIRE_DAYS)
+    new_exp = min(
+        datetime.now(UTC) + timedelta(days=config.REFRESH_TOKEN_EXPIRE_DAYS),
+        stored.absolute_expires_at,
+    )
 
     # Revoke old token
     await uow.refresh_tokens.revoke(stored, replaced_by=new_hash)
@@ -164,6 +175,7 @@ async def refresh_token(uow: IUnitOfWork, refresh_token_raw: str) -> TokenRes:
             user_id=user.id,
             token_hash=new_hash,
             expires_at=new_exp,
+            absolute_expires_at=stored.absolute_expires_at,
         )
     )
 
