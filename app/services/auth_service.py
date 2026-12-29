@@ -16,6 +16,7 @@ from app.models.refresh_token_model import RefreshToken
 from app.models.user_model import User
 from app.schemas.auth_schema import TokenRes, token_to_res
 from app.schemas.user_schema import UserCreateReq, req_to_user, user_to_res
+from app.services.cart_service import create_cart_for_user
 from app.utils.security import (
     create_access_token,
     create_refresh_token,
@@ -51,6 +52,10 @@ async def register(uow: IUnitOfWork, data: UserCreateReq) -> User:
     hashed_password = hash_password(data.password)
     user = req_to_user(data, hashed_password)
     new_user = await uow.users.add(user)
+
+    # Create empty cart for new user
+    await create_cart_for_user(uow, new_user.id)
+
     await uow.commit()
 
     logger.info("User registered | id=%s, email=%s", new_user.id, new_user.email)

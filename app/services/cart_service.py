@@ -39,11 +39,14 @@ async def add_to_cart(
         logger.warning("Add to cart failed: book out of stock | book_id=%s", book.id)
         raise ValueError("This book is out of stock")
 
-    # Get Cart | Create Cart
-    cart = await _get_or_create_cart(uow, user_id)
-    if cart:
-        # Cart Item
-        cart_item = await uow.cart_items.get_by_cart_and_book(str(cart.id), str(book.id))
+    # Get cart of user (cart is created together with user)
+    cart = await uow.cart.get_cart_by_user_id(str(user_id))
+    if not cart:
+        logger.warning("Add to cart failed: cart not found | user_id=%s", user_id)
+        raise NotFoundError()
+
+    # Cart Item
+    cart_item = await uow.cart_items.get_by_cart_and_book(str(cart.id), str(book.id))
 
     # Check quantity in cart and in stock
     current_quantity = cart_item.quantity if cart_item else 0
@@ -320,15 +323,11 @@ async def restore_order_items_to_cart(
 # ----- HEPER -----
 
 
-# Create cart if not exist, Get cart if existed
-async def _get_or_create_cart(
+# Create empty cart for a new user (called when user is created)
+async def create_cart_for_user(
     uow: IUnitOfWork,
     user_id: str | UUID,
 ) -> Cart:
-    cart = await uow.cart.get_cart_by_user_id(str(user_id))
-    if cart:
-        return cart
-
     cart = Cart(user_id=UUID(str(user_id)), total_quantity=0, total_price=0)
     new_cart = await uow.cart.add(cart)
 

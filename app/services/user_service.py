@@ -10,6 +10,7 @@ from app.schemas.user_schema import (
     req_to_user,
     user_to_res,
 )
+from app.services.cart_service import create_cart_for_user
 from app.utils.security import (
     hash_password,
 )
@@ -40,6 +41,9 @@ async def create_user(user_data: UserCreateReq, uow: IUnitOfWork) -> UserRes:
     hashed_password = hash_password(user_data.password)
     user = req_to_user(user_data, hashed_password)
     new_user = await uow.users.add(user)
+
+    # Create empty cart for new user
+    await create_cart_for_user(uow, new_user.id)
 
     logger.info("User registered | id=%s, email=%s", new_user.id, new_user.email)
     return user_to_res(new_user)
