@@ -164,9 +164,6 @@ async def update_cart_item(
 
     Raises:
         NotFoundError: [description]
-        NotFoundError: [description]
-        NotFoundError: [description]
-        NotFoundError: [description]
         ValueError: [description]
 
     Returns:
